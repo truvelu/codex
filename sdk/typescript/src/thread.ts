@@ -1,10 +1,9 @@
 import { CodexOptions } from "./codexOptions";
 import { ThreadEvent, ThreadError, Usage } from "./events";
-import { CodexExec } from "./exec";
+import { ConvexCodexExec } from "./convexExec";
 import { ThreadItem } from "./items";
 import { ThreadOptions } from "./threadOptions";
 import { TurnOptions } from "./turnOptions";
-import { createOutputSchemaFile } from "./outputSchemaFile";
 
 /** Completed turn. */
 export type Turn = {
@@ -39,7 +38,7 @@ export type Input = string | UserInput[];
 
 /** Represent a thread of conversation with the agent. One thread can have multiple consecutive turns. */
 export class Thread {
-  private _exec: CodexExec;
+  private _exec: ConvexCodexExec;
   private _options: CodexOptions;
   private _id: string | null;
   private _threadOptions: ThreadOptions;
@@ -51,7 +50,7 @@ export class Thread {
 
   /* @internal */
   constructor(
-    exec: CodexExec,
+    exec: ConvexCodexExec,
     options: CodexOptions,
     threadOptions: ThreadOptions,
     id: string | null = null,
@@ -71,30 +70,15 @@ export class Thread {
     input: Input,
     turnOptions: TurnOptions = {},
   ): AsyncGenerator<ThreadEvent> {
-    const { schemaPath, cleanup } = await createOutputSchemaFile(turnOptions.outputSchema);
     const options = this._threadOptions;
-    const { prompt, images } = normalizeInput(input);
+    const { prompt } = normalizeInput(input);
     const generator = this._exec.run({
       input: prompt,
-      baseUrl: this._options.baseUrl,
-      apiKey: this._options.apiKey,
       threadId: this._id,
-      images,
-      model: options?.model,
-      sandboxMode: options?.sandboxMode,
-      workingDirectory: options?.workingDirectory,
-      skipGitRepoCheck: options?.skipGitRepoCheck,
-      outputSchemaFile: schemaPath,
-      modelReasoningEffort: options?.modelReasoningEffort,
+      model: options?.model ?? this._options.model,
       signal: turnOptions.signal,
-      networkAccessEnabled: options?.networkAccessEnabled,
-      webSearchMode: options?.webSearchMode,
-      webSearchEnabled: options?.webSearchEnabled,
-      approvalPolicy: options?.approvalPolicy,
-      additionalDirectories: options?.additionalDirectories,
     });
-    try {
-      for await (const item of generator) {
+    for await (const item of generator) {
         let parsed: ThreadEvent;
         try {
           parsed = JSON.parse(item) as ThreadEvent;
@@ -105,9 +89,6 @@ export class Thread {
           this._id = parsed.thread_id;
         }
         yield parsed;
-      }
-    } finally {
-      await cleanup();
     }
   }
 

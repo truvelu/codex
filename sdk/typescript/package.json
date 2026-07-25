@@ -44,6 +44,9 @@
     "format:fix": "prettier --write .",
     "prepare": "pnpm run build"
   },
+  "dependencies": {
+    "convex": "^1.21.0"
+  },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.24.0",
     "@types/jest": "^29.5.14",
