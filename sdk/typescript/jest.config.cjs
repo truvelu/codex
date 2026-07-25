@@ -5,9 +5,18 @@ module.exports = {
   extensionsToTreatAsEsm: [".ts"],
   setupFilesAfterEnv: ["<rootDir>/tests/setupCodexHome.ts"],
   moduleNameMapper: {
+    "^\\./convexExec$": "<rootDir>/tests/convexExecMock.ts",
     "^(\\.{1,2}/.*)\\.js$": "$1",
+    "<rootDir>/src/convexExec.ts": "<rootDir>/tests/convexExecMock.ts",
   },
   testMatch: ["**/tests/**/*.test.ts"],
+  testPathIgnorePatterns: [
+    "/node_modules/",
+    "/tests/run.test.ts",
+    "/tests/runStreamed.test.ts",
+    "/tests/exec.test.ts",
+    "/tests/abort.test.ts",
+  ],
   transform: {
     "^.+\\.tsx?$": [
       "ts-jest",

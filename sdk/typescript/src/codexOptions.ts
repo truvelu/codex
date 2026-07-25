@@ -3,20 +3,33 @@ export type CodexConfigValue = string | number | boolean | CodexConfigValue[] | 
 export type CodexConfigObject = { [key: string]: CodexConfigValue };
 
 export type CodexOptions = {
+  /**
+   * Convex deployment URL (e.g. https://your-deployment.convex.cloud).
+   * Required for the TypeScript + Convex + OpenRouter backend.
+   */
+  convexUrl: string;
+  /**
+   * Default OpenRouter model slug (e.g. `anthropic/claude-sonnet-4`).
+   */
+  model?: string;
+  /**
+   * @deprecated The Rust CLI path override is no longer used in the Convex backend.
+   */
   codexPathOverride?: string;
+  /**
+   * @deprecated Use Convex environment variables for OpenRouter instead.
+   */
   baseUrl?: string;
+  /**
+   * @deprecated Use Convex environment variables for OpenRouter instead.
+   */
   apiKey?: string;
   /**
-   * Additional `--config key=value` overrides to pass to the Codex CLI.
-   *
-   * Provide a JSON object and the SDK will flatten it into dotted paths and
-   * serialize values as TOML literals so they are compatible with the CLI's
-   * `--config` parsing.
+   * @deprecated Config overrides are not supported in the Convex backend.
    */
   config?: CodexConfigObject;
   /**
-   * Environment variables passed to the Codex CLI process. When provided, the SDK
-   * will not inherit variables from `process.env`.
+   * @deprecated Environment overrides are not supported in the Convex backend.
    */
   env?: Record<string, string>;
 };
